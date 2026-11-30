@@ -1,7 +1,7 @@
 // swift-tools-version: 6.0
 import PackageDescription
 let package = Package(
-    name: "AdMobAdapter", platforms: [.iOS(.v17)],
+    name: "AdMobAdapter", platforms: [.iOS(.v18)],
     products: [.library(name: "AdMobAdapter", targets: ["AdMobAdapter"])],
     dependencies: [
         .package(name: "iAd", path: "../.."),
