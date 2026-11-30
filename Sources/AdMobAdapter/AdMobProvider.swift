@@ -2,7 +2,7 @@ import Foundation
 import AdCore
 import AdRuntime
 
-@MainActor public final class AdMobProvider: BannerProviding, InterstitialProviding, PlacementValidating {
+@MainActor public final class AdMobProvider: BannerProviding, InterstitialProviding, RewardedProviding, PlacementValidating {
     public let id: ProviderID
     public let capabilities = ProviderCapabilities(formats: Set(AdFormat.allCases), bannerRefreshOwnership: .provider, presentationConcurrency: .application)
     private let configuration: AdMobConfiguration
@@ -36,7 +36,7 @@ import AdRuntime
         _ = try adUnitID(placement)
     }
     public func makeBanner(placement: AdPlacement) throws -> any ProviderBannerSession {
-        guard placement.format != .interstitial else {
+        guard placement.format == .adaptiveBanner || placement.format == .mediumRectangle else {
             throw AdFailure(kind: .invalidConfiguration, message: "Expected a banner placement", providerID: id)
         }
         return AdMobBannerSession(adUnitID: try adUnitID(placement), placement: placement, providerID: id, facade: facade)
@@ -53,4 +53,17 @@ import AdRuntime
             return AdMobInterstitial(ad: ad, providerID: id, expiresAt: started + 3600, clock: clock)
         } catch { throw AdMobErrorMapper.map(error, providerID: id) }
     }
+    public func loadRewarded(placement: AdPlacement, requestID: RequestID) async throws -> any ProviderRewarded {
+        guard placement.format == .rewarded else {
+            throw AdFailure(kind: .invalidConfiguration, message: "Expected a rewarded placement", providerID: id)
+        }
+        let unit = try adUnitID(placement)
+        let started = clock.now
+        do {
+            let ad = try await facade.loadRewarded(adUnitID: unit)
+            if Task.isCancelled { ad.dispose(); throw CancellationError() }
+            return AdMobRewarded(ad: ad, providerID: id, expiresAt: started + 3600, clock: clock)
+        } catch { throw AdMobErrorMapper.map(error, providerID: id) }
+    }
+
 }

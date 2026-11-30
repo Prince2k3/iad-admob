@@ -35,6 +35,13 @@ import AdCore
             return LiveGoogleInterstitial(ad: ad)
         } catch { throw googleError(error) }
     }
+    func loadRewarded(adUnitID: String) async throws -> any GoogleRewarded {
+        do {
+            let ad = try await RewardedAd.load(with: adUnitID, request: Request())
+            return LiveGoogleRewarded(ad: ad)
+        } catch { throw googleError(error) }
+    }
+
 }
 
 private func googleError(_ error: any Error, presenting: Bool = false) -> GoogleAdsError {
@@ -106,6 +113,30 @@ private func googleError(_ error: any Error, presenting: Bool = false) -> Google
         do { try ad.canPresent(from: presenter); return true } catch { return false }
     }
     func present(from presenter: UIViewController) { ad?.present(from: presenter) }
+    func dispose() { ad?.fullScreenContentDelegate = nil; ad = nil; event = nil }
+    func adWillPresentFullScreenContent(_ ad: any FullScreenPresentingAd) { event?(.presentationStarted) }
+    func adDidDismissFullScreenContent(_ ad: any FullScreenPresentingAd) { event?(.dismissed) }
+    func ad(_ ad: any FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: any Error) { event?(.failed(googleError(error, presenting: true))) }
+    func adDidRecordImpression(_ ad: any FullScreenPresentingAd) { event?(.impression) }
+    func adDidRecordClick(_ ad: any FullScreenPresentingAd) { event?(.clicked) }
+}
+
+@MainActor private final class LiveGoogleRewarded: NSObject, GoogleRewarded, FullScreenContentDelegate {
+    var event: (@MainActor (GoogleRewardedEvent) -> Void)?
+    private var ad: RewardedAd?
+    init(ad: RewardedAd) { self.ad = ad; super.init(); ad.fullScreenContentDelegate = self }
+    func canPresent(from presenter: UIViewController) -> Bool {
+        guard let ad else { return false }
+        do { try ad.canPresent(from: presenter); return true } catch { return false }
+    }
+    func present(from presenter: UIViewController) {
+        guard let ad else { return }
+        ad.present(from: presenter) { [weak self, weak ad] in
+            guard let self, let ad, self.ad === ad else { return }
+            let reward = AdCore.AdReward(amount: ad.adReward.amount.decimalValue, type: ad.adReward.type)
+            self.event?(.earned(reward))
+        }
+    }
     func dispose() { ad?.fullScreenContentDelegate = nil; ad = nil; event = nil }
     func adWillPresentFullScreenContent(_ ad: any FullScreenPresentingAd) { event?(.presentationStarted) }
     func adDidDismissFullScreenContent(_ ad: any FullScreenPresentingAd) { event?(.dismissed) }
