@@ -1,0 +1,56 @@
+import Foundation
+import AdCore
+import AdRuntime
+
+@MainActor public final class AdMobProvider: BannerProviding, InterstitialProviding, PlacementValidating {
+    public let id: ProviderID
+    public let capabilities = ProviderCapabilities(formats: Set(AdFormat.allCases), bannerRefreshOwnership: .provider, presentationConcurrency: .application)
+    private let configuration: AdMobConfiguration
+    private let facade: any GoogleAdsFacade
+    private let clock: any AdClock
+    private var initialization: Task<Void, Never>?
+
+    public convenience init(configuration: AdMobConfiguration, id: ProviderID = ProviderID("admob"), clock: any AdClock = SystemAdClock()) {
+        self.init(configuration: configuration, id: id, clock: clock, facade: LiveGoogleAdsFacade())
+    }
+    init(configuration: AdMobConfiguration, id: ProviderID = ProviderID("admob"), clock: any AdClock = SystemAdClock(), facade: any GoogleAdsFacade) {
+        self.configuration = configuration; self.id = id; self.clock = clock; self.facade = facade
+    }
+    public func initialize() async throws {
+        if let initialization { await initialization.value; return }
+        facade.configure(configuration.requestSettings)
+        let task = Task { @MainActor [facade] in await facade.start() }
+        initialization = task
+        await task.value
+    }
+    private func adUnitID(_ placement: AdPlacement) throws -> String {
+        guard let value = configuration.adUnitIDs[placement.id] else {
+            throw AdFailure(kind: .invalidConfiguration, message: "No AdMob ad unit configured for placement", providerID: id)
+        }
+        return value
+    }
+    public func validate(placement: AdPlacement) throws {
+        guard capabilities.formats.contains(placement.format) else {
+            throw AdFailure(kind: .invalidConfiguration, message: "Unsupported AdMob format", providerID: id)
+        }
+        _ = try adUnitID(placement)
+    }
+    public func makeBanner(placement: AdPlacement) throws -> any ProviderBannerSession {
+        guard placement.format != .interstitial else {
+            throw AdFailure(kind: .invalidConfiguration, message: "Expected a banner placement", providerID: id)
+        }
+        return AdMobBannerSession(adUnitID: try adUnitID(placement), placement: placement, providerID: id, facade: facade)
+    }
+    public func loadInterstitial(placement: AdPlacement, requestID: RequestID) async throws -> any ProviderInterstitial {
+        guard placement.format == .interstitial else {
+            throw AdFailure(kind: .invalidConfiguration, message: "Expected an interstitial placement", providerID: id)
+        }
+        let unit = try adUnitID(placement)
+        let started = clock.now
+        do {
+            let ad = try await facade.loadInterstitial(adUnitID: unit)
+            if Task.isCancelled { ad.dispose(); throw CancellationError() }
+            return AdMobInterstitial(ad: ad, providerID: id, expiresAt: started + 3600, clock: clock)
+        } catch { throw AdMobErrorMapper.map(error, providerID: id) }
+    }
+}
