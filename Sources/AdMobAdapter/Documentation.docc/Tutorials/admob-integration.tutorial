@@ -1,0 +1,43 @@
+@Tutorial(time: 15) {
+    @Intro(title: "Connect the AdMob adapter") {
+        Keep feature placement calls unchanged while replacing local inventory with Google's test ads and an explicit privacy eligibility gate.
+    }
+
+    @Section(title: "Install and configure the separate package") {
+        @ContentAndMedia {
+            Clone the repository and add its root and Adapters/AdMob directories as local packages from the same checkout. Add AdMobAdapter alongside your UI products. Configure the AdMob application ID and provider-required metadata using Google's setup guide; the tracked examples include test application metadata.
+
+            @Image(source: "iad-architecture.svg", alt: "The root runtime connects to AdMob through an independently installed adapter.")
+        }
+        @Steps {
+            @Step {
+                Add AdMobConfiguration.swift alongside the shared placement declarations. The dedicated test units cover an adaptive banner, fixed rectangle, and interstitial. Keep the returned client and provider at the application composition root. Eligibility deliberately stays unknown.
+
+                @Code(name: "AdMobConfiguration.swift", file: "admob-configuration.swift")
+            }
+            @Step {
+                Complete your privacy flow before allowing requests. If using Google UMP, add its package product explicitly to the application target, update consent information, present required forms from your scene's controller, and pass canRequestAds to updateAdMobEligibility. Increment the revision when relevant settings change. The repository's AdMobConsentController demonstrates the complete flow and privacy-options entry point.
+
+                @Code(name: "AdMobConfiguration.swift", file: "admob-configuration.swift")
+            }
+        }
+    }
+
+    @Section(title: "Reuse the UI integration") {
+        @ContentAndMedia {
+            Inject the AdMob-backed client through adHost(client:) or create scene contexts from it in UIKit. The feature screens still request the same placements. An application-owned privacy flow may present a form, so provider requests and initialization remain blocked until eligibility allows them.
+        }
+        @Steps {
+            @Step {
+                Reuse ContentScreen without changing its placement calls. Once eligibility permits requests, verify a test banner appears, preload an interstitial, and present it at the completion action. If inventory is unavailable, continue normally. The adapter is responsible for SDK-specific sizing, refresh, delegate mapping, and one-time-use handles.
+
+                @Code(name: "ContentScreen.swift", file: "swiftui-interstitials.swift")
+            }
+            @Step {
+                Reuse the UIKit feature controller in the same way. Production app IDs, ad-unit IDs, account configuration, and privacy messages belong to your application. Keep Google's dedicated test IDs while developing and testing these flows.
+
+                @Code(name: "ExampleContentController.swift", file: "uikit-content.swift")
+            }
+        }
+    }
+}
