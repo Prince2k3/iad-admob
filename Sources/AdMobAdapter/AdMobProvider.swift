@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import AdCore
 import AdRuntime
 
@@ -15,6 +16,11 @@ import AdRuntime
     }
     init(configuration: AdMobConfiguration, id: ProviderID = ProviderID("admob"), clock: any AdClock = SystemAdClock(), facade: any GoogleAdsFacade) {
         self.configuration = configuration; self.id = id; self.clock = clock; self.facade = facade
+    }
+    /// Measures the adaptive request for the host's orientation and available width.
+    public static func bannerSize(width: CGFloat, isLandscape: Bool, sizing: AdMobConfiguration.BannerSizing = .largeAnchoredAdaptive) -> CGSize {
+        guard let layout = GoogleBannerLayout(validatingWidth: width, isLandscape: isLandscape, sizing: sizing) else { return .zero }
+        return LiveGoogleAdsFacade.bannerSize(layout: layout, format: .adaptiveBanner)
     }
     public func initialize() async throws {
         if let initialization { await initialization.value; return }
@@ -39,7 +45,7 @@ import AdRuntime
         guard placement.format == .adaptiveBanner || placement.format == .mediumRectangle else {
             throw AdFailure(kind: .invalidConfiguration, message: "Expected a banner placement", providerID: id)
         }
-        return AdMobBannerSession(adUnitID: try adUnitID(placement), placement: placement, providerID: id, facade: facade)
+        return AdMobBannerSession(adUnitID: try adUnitID(placement), placement: placement, providerID: id, facade: facade, sizing: configuration.bannerSizing)
     }
     public func loadInterstitial(placement: AdPlacement, requestID: RequestID) async throws -> any ProviderInterstitial {
         guard placement.format == .interstitial else {

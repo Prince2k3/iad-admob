@@ -14,6 +14,46 @@ The separate `AdMobAdapter` package supplies `AdMobProvider` and a typed `AdMobC
 
 The tracked Google examples own their UMP integration, request eligibility updates, and privacy-options entry point. Your application can supply a different provider-specific privacy flow. Application metadata, account settings, and production ad-unit IDs remain application responsibilities.
 
+## Measure compact AdMob banners
+
+`AdMobConfiguration` defaults to `.largeAnchoredAdaptive`. Choose `.anchoredAdaptive` explicitly when the application needs Google's standard, more compact anchored banner sizing. This setting affects adaptive banners; medium rectangles remain 300 × 250 points.
+
+Use the same sizing selection, available content width, and window-scene orientation for preflight measurement and display:
+
+```swift
+import UIKit
+import AdCore
+import AdMobAdapter
+
+@MainActor
+func compactFooter(
+    adUnitID: String,
+    availableWidth: CGFloat,
+    scene: UIWindowScene
+) throws -> (configuration: AdMobConfiguration, size: CGSize) {
+    let configuration = try AdMobConfiguration(
+        adUnitIDs: [PlacementID("footer"): adUnitID],
+        bannerSizing: .anchoredAdaptive
+    )
+    let orientation = scene.effectiveGeometry.interfaceOrientation
+    guard orientation.isPortrait || orientation.isLandscape else {
+        return (configuration, .zero)
+    }
+    let size = AdMobProvider.bannerSize(
+        width: availableWidth,
+        isLandscape: orientation.isLandscape,
+        sizing: configuration.bannerSizing
+    )
+    return (configuration, size)
+}
+```
+
+Measurement does not initialize the ad SDK or request inventory. Widths are floored to whole points to match runtime layout; invalid or nonpositive widths return zero. Use the content pane's available width after safe-area and hinge exclusions, rather than the physical screen width. Read orientation from that pane's actual window scene, since pane aspect ratio does not necessarily match interface orientation.
+
+Reserve the measured height through `.reserve(height:)` when stable space before loading is needed. The loaded creative's reported size remains authoritative; UIKit hosts expose `onHeightChange` for reconciliation. Adaptive requests wait until the provider controller is attached to a window scene with a known orientation. Repeated layout and visibility updates do not request a fresh ad; width or portrait/landscape changes can invalidate the loaded layout even when the host width stays constant.
+
+Google SDK 13 deprecates the standard compact size helpers in favor of large adaptive sizing. The compact option intentionally uses those available helpers for applications preserving an existing compact layout; it does not change the adapter default.
+
 ## Implement another adapter
 
 Conform to `AdProvider` and the format-specific `BannerProviding`, `InterstitialProviding`, or `RewardedProviding` protocols. These interfaces live in `AdRuntime`; the runtime does not import concrete adapter packages.

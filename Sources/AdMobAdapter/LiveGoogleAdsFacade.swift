@@ -5,6 +5,18 @@ import AdCore
 
 /// The only adapter source that imports Google's SDK. Delegate methods are SDK-annotated MainActor.
 @MainActor final class LiveGoogleAdsFacade: GoogleAdsFacade {
+    static func bannerSize(layout: GoogleBannerLayout, format: AdCore.AdFormat) -> CGSize {
+        cgSize(for: adSize(layout: layout, format: format))
+    }
+    static func adSize(layout: GoogleBannerLayout, format: AdCore.AdFormat) -> AdSize {
+        if format == .mediumRectangle { return AdSizeMediumRectangle }
+        switch (layout.sizing, layout.isLandscape) {
+        case (.anchoredAdaptive, false): return portraitAnchoredAdaptiveBanner(width: layout.width)
+        case (.anchoredAdaptive, true): return landscapeAnchoredAdaptiveBanner(width: layout.width)
+        case (.largeAnchoredAdaptive, false): return largePortraitAnchoredAdaptiveBanner(width: layout.width)
+        case (.largeAnchoredAdaptive, true): return largeLandscapeAnchoredAdaptiveBanner(width: layout.width)
+        }
+    }
     func configure(_ settings: AdMobConfiguration.RequestSettings) {
         let request = MobileAds.shared.requestConfiguration
         request.testDeviceIdentifiers = settings.testDeviceIDs
@@ -60,21 +72,22 @@ private func googleError(_ error: any Error, presenting: Bool = false) -> Google
     return GoogleAdsError(kind: kind, code: error.code)
 }
 
-@MainActor private final class LiveGoogleBanner: NSObject, GoogleBanner, BannerViewDelegate {
+@MainActor final class LiveGoogleBanner: NSObject, GoogleBanner, BannerViewDelegate {
     var event: (@MainActor (GoogleBannerEvent) -> Void)?
-    private let banner = BannerView()
+    private let banner: BannerView
     private weak var root: UIViewController?
     private let format: AdCore.AdFormat
     private var disposed = false
     private var visible = false
-    init(adUnitID: String, format: AdCore.AdFormat, root: UIViewController) {
+    init(adUnitID: String, format: AdCore.AdFormat, root: UIViewController, banner: BannerView = BannerView()) {
+        self.banner = banner
         self.root = root; self.format = format
         super.init()
         banner.adUnitID = adUnitID; banner.rootViewController = root; banner.delegate = self
     }
-    func load(width: CGFloat) {
+    func load(layout: GoogleBannerLayout) {
         guard !disposed else { return }
-        banner.adSize = format == .mediumRectangle ? AdSizeMediumRectangle : largeAnchoredAdaptiveBanner(width: width)
+        banner.adSize = LiveGoogleAdsFacade.adSize(layout: layout, format: format)
         banner.load(Request())
     }
     func setVisible(_ visible: Bool) {

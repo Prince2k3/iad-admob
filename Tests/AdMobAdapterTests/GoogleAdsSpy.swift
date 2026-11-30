@@ -27,10 +27,11 @@ import AdCore
 }
 @MainActor final class BannerSpy: GoogleBanner {
     var event: (@MainActor (GoogleBannerEvent) -> Void)?
-    var widths: [CGFloat] = []
+    var layouts: [GoogleBannerLayout] = []
+    var widths: [CGFloat] { layouts.map(\.width) }
     var visible = false
     var disposalCount = 0
-    func load(width: CGFloat) { widths.append(width) }
+    func load(layout: GoogleBannerLayout) { layouts.append(layout) }
     func setVisible(_ visible: Bool) { self.visible = visible }
     func dispose() { disposalCount += 1; event = nil }
 }

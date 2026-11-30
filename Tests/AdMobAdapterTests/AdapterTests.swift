@@ -44,6 +44,10 @@ import AdTesting
         let spy = GoogleAdsSpy()
         let provider = AdMobProvider(configuration: try configuration(), facade: spy)
         let session = try provider.makeBanner(placement: placement(.adaptiveBanner))
+        let windowScene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: windowScene)
+        window.rootViewController = session.viewController; window.makeKeyAndVisible(); window.layoutIfNeeded()
+        defer { window.isHidden = true; window.rootViewController = nil }
         var events: [ProviderBannerEvent] = []
         let token = session.observe { events.append($0) }
         session.load(width: 320, requestID: RequestID())

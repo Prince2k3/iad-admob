@@ -2,6 +2,8 @@ import Foundation
 import AdCore
 
 public struct AdMobConfiguration: Sendable {
+    /// Adaptive banner height. Large sizing preserves the SDK 13 default.
+    public enum BannerSizing: Sendable { case anchoredAdaptive, largeAnchoredAdaptive }
     public enum AgeTreatment: Sendable { case unspecified, child, teen }
     public enum Personalization: Sendable { case unspecified, enabled, disabled }
     public enum ContentRating: String, Sendable { case general = "G", parentalGuidance = "PG", teen = "T", mature = "MA" }
@@ -20,10 +22,11 @@ public struct AdMobConfiguration: Sendable {
     }
     public let adUnitIDs: [PlacementID: String]
     public let requestSettings: RequestSettings
-    public init(adUnitIDs: [PlacementID: String], requestSettings: RequestSettings = RequestSettings()) throws {
+    public let bannerSizing: BannerSizing
+    public init(adUnitIDs: [PlacementID: String], requestSettings: RequestSettings = RequestSettings(), bannerSizing: BannerSizing = .largeAnchoredAdaptive) throws {
         guard !adUnitIDs.isEmpty, adUnitIDs.allSatisfy({ !$0.key.rawValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else {
             throw AdFailure(kind: .invalidConfiguration, message: "AdMob requires nonempty placement and ad unit IDs")
         }
-        self.adUnitIDs = adUnitIDs; self.requestSettings = requestSettings
+        self.adUnitIDs = adUnitIDs; self.requestSettings = requestSettings; self.bannerSizing = bannerSizing
     }
 }

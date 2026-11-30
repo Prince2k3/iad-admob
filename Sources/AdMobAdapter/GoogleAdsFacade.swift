@@ -34,7 +34,7 @@ enum GoogleRewardedEvent {
 
 @MainActor protocol GoogleBanner: AnyObject {
     var event: (@MainActor (GoogleBannerEvent) -> Void)? { get set }
-    func load(width: CGFloat)
+    func load(layout: GoogleBannerLayout)
     func setVisible(_ visible: Bool)
     func dispose()
 }
@@ -52,4 +52,19 @@ enum GoogleRewardedEvent {
     func makeBanner(adUnitID: String, format: AdFormat, root: UIViewController) -> any GoogleBanner
     func loadInterstitial(adUnitID: String) async throws -> any GoogleInterstitial
     func loadRewarded(adUnitID: String) async throws -> any GoogleRewarded
+}
+
+/// A normalized request shared by preflight and live SDK sizing, retaining adaptive metadata in the SDK layer.
+struct GoogleBannerLayout: Equatable {
+    let width: CGFloat
+    let isLandscape: Bool
+    let sizing: AdMobConfiguration.BannerSizing
+
+    init(width: CGFloat, isLandscape: Bool, sizing: AdMobConfiguration.BannerSizing) {
+        self.width = width; self.isLandscape = isLandscape; self.sizing = sizing
+    }
+    init?(validatingWidth width: CGFloat, isLandscape: Bool, sizing: AdMobConfiguration.BannerSizing) {
+        guard width.isFinite, floor(width) > 0 else { return nil }
+        self.init(width: floor(width), isLandscape: isLandscape, sizing: sizing)
+    }
 }
