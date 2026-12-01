@@ -26,7 +26,7 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
     dependencies:
       - package: iAd
-        products: [AdCore, AdRuntime, AdUIKit, AdSwiftUI]
+        product: iAd
       - package: iAdAdMob
         product: AdMobAdapter
       - package: iAdAdMob
@@ -41,7 +41,7 @@ targets:
         INFOPLIST_FILE: AdMobUIKit/Info.plist
     dependencies:
       - package: iAd
-        products: [AdCore, AdRuntime, AdUIKit]
+        product: iAd
       - package: iAdAdMob
         product: AdMobAdapter
       - package: iAdAdMob

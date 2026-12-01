@@ -1,8 +1,6 @@
 import SwiftUI
 import UIKit
-import AdCore
-import AdRuntime
-import AdSwiftUI
+import iAd
 import AdMobConsent
 
 @main struct AdMobDemoApp: App {

@@ -16,7 +16,7 @@ In Xcode, choose **File → Add Package Dependencies** and enter:
 https://github.com/Prince2k3/iad-admob.git
 ```
 
-Select version **0.5.0** and add the products you need:
+Select version **0.6.0** and add the products you need:
 
 | Product | Purpose |
 | --- | --- |
@@ -26,10 +26,10 @@ Select version **0.5.0** and add the products you need:
 For a Swift package:
 
 ```swift
-.package(url: "https://github.com/Prince2k3/iad-admob.git", exact: "0.5.0")
+.package(url: "https://github.com/Prince2k3/iad-admob.git", exact: "0.6.0")
 ```
 
-Reference products with `.product(name: "AdMobAdapter", package: "iad-admob")` or `.product(name: "AdMobConsent", package: "iad-admob")`. Add [iAd](https://github.com/Prince2k3/iad#installation) for its SwiftUI or UIKit products.
+Reference products with `.product(name: "AdMobAdapter", package: "iad-admob")` or `.product(name: "AdMobConsent", package: "iad-admob")`. Add [iAd](https://github.com/Prince2k3/iad#installation) and select its `iAd` product for SwiftUI and UIKit APIs.
 
 The package uses Google Mobile Ads 13.13.0 and UMP 3.1.0. `AdMobConsent` can be used independently of `AdMobAdapter`.
 
@@ -40,8 +40,7 @@ Add your AdMob application ID to `Info.plist` as `GADApplicationIdentifier` and 
 Create a provider, map your placement IDs to AdMob ad units, and register it with your client:
 
 ```swift
-import AdCore
-import AdRuntime
+import iAd
 import AdMobAdapter
 import AdMobConsent
 

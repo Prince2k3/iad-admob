@@ -1,7 +1,6 @@
 import Foundation
 import Observation
-import AdCore
-import AdRuntime
+import iAd
 import AdMobAdapter
 import AdMobConsent
 

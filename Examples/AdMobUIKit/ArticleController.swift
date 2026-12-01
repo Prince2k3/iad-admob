@@ -1,6 +1,5 @@
 import UIKit
-import AdRuntime
-import AdUIKit
+import iAd
 
 @MainActor final class ArticleController: UIViewController {
     private let sponsor: AdBannerViewController
