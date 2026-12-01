@@ -7,6 +7,55 @@ import AdFakeProvider
 
 @MainActor @Suite("AdMob consent orchestration", .serialized)
 struct AdMobConsentControllerTests {
+    @Test(arguments: [false, true])
+    func consentExcludesOtherProvidersAcrossScenes(options: Bool) async throws {
+        let google = FakeAdProvider(id: ProviderID("google"))
+        let unity = FakeAdProvider(id: ProviderID("unity"))
+        let placement = PlacementID("other.interstitial")
+        let client = try AdClient(placements: [AdPlacement(id: placement, format: .interstitial,
+            route: AdRoute(providerIDs: [unity.id]), policy: AdPolicy(cooldown: 0, maxPresentationsPerSession: .max))],
+            providers: [google, unity])
+        let facade = ControlledConsentFacade()
+        facade.canRequestAds = true
+        facade.privacyOptionsRequired = true
+        let consent = AdMobConsentController(client: client, providerID: google.id,
+            facade: facade, presenterIsValid: { _ in true })
+        if options { await consent.gather(from: UIViewController()) }
+        facade.suspendUpdate = !options
+        facade.suspendOptions = options
+        let scene = client.makeScene()
+        consent.registerScene(scene)
+        let windowScene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: windowScene)
+        let presenter = UIViewController()
+        window.rootViewController = presenter
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true; window.rootViewController = nil }
+        client.setEligibility(.allowed(revision: 1), for: unity.id)
+        let caller = Task {
+            if options { await consent.showPrivacyOptions(from: presenter) }
+            else { await consent.gather(from: presenter) }
+        }
+        if options { await facade.waitForOptions() } else { await facade.updateStarted.wait() }
+        #expect(scene.activity.isInterrupted)
+        let anotherScene = client.makeScene()
+        #expect(anotherScene.activity.isInterrupted)
+        anotherScene.setActive(true)
+        #expect(anotherScene.registerAnchor(presenter))
+        #expect(await anotherScene.prepare(placement))
+        // The other provider remains eligible for loading, while presentation is excluded.
+        if anotherScene.activity.isInterrupted {
+            #expect(await anotherScene.presentIfReady(placement, opportunity: OpportunityID()) == .skipped(.busy))
+        }
+        #expect(unity.presentationCount == 0)
+        if options { facade.completeOptions() } else { facade.updateCompletion.open() }
+        await caller.value
+        #expect(!scene.activity.isInterrupted)
+        #expect(!anotherScene.activity.isInterrupted)
+        let released = try #require(client.beginPresentationExclusion())
+        released.cancel()
+    }
+
     @Test func ageTreatmentDefaultsAndRequestParameters() {
         let defaults = AdMobConsentConfiguration()
         #expect(!defaults.isTaggedForUnderAgeOfConsent)
@@ -278,6 +327,9 @@ private enum ConsentTestError: Error { case offline }
     var privacyOptionsRequired = false
     var updateError: (any Error)?
     var calls: [String] = []
+    var suspendUpdate = false
+    let updateStarted = ConsentGateSignal()
+    let updateCompletion = ConsentGateSignal()
     var suspendForm = false
     var suspendOptions = false
     private var optionsCompletion: CheckedContinuation<Void, Never>?
@@ -288,6 +340,7 @@ private enum ConsentTestError: Error { case offline }
     private var entered = false
     func requestConsentInfoUpdate() async throws {
         calls.append("update")
+        if suspendUpdate { updateStarted.open(); await updateCompletion.wait() }
         if let updateError { throw updateError }
     }
     func loadAndPresentIfRequired(from: UIViewController) async throws {

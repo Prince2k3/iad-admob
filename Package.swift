@@ -8,7 +8,7 @@ let package = Package(
         .library(name: "AdMobConsent", type: .static, targets: ["AdMobConsent"])
     ],
     dependencies: [
-        .package(name: "iAd", url: "https://github.com/Prince2k3/iad.git", revision: "c139ec0d3f3402fe19b5280738a7269329e9e977"),
+        .package(name: "iAd", url: "https://github.com/Prince2k3/iad.git", revision: "8a2cf7ec6545b5bf62b39842c45218b7f67123c2"),
         .package(url: "https://github.com/googleads/swift-package-manager-google-mobile-ads.git", exact: "13.13.0"),
         .package(url: "https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git", exact: "3.1.0")
     ],

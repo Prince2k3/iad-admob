@@ -132,6 +132,12 @@ import UserMessagingPlatform
                 status = "Waiting for an active privacy presenter"
                 return
             }
+            guard let exclusion = client.beginPresentationExclusion() else {
+                setEligibility(previousEligibility)
+                status = "Waiting for advertising UI to finish"
+                return
+            }
+            defer { exclusion.cancel() }
             do {
                 try await facade.requestConsentInfoUpdate()
                 guard presenterIsValid(presenter) else {
@@ -169,6 +175,12 @@ import UserMessagingPlatform
                 status = "Waiting for an active privacy presenter"
                 return
             }
+            guard let exclusion = client.beginPresentationExclusion() else {
+                setEligibility(previousEligibility)
+                status = "Waiting for advertising UI to finish"
+                return
+            }
+            defer { exclusion.cancel() }
             do {
                 try await facade.presentPrivacyOptions(from: presenter)
                 refreshEligibility()
