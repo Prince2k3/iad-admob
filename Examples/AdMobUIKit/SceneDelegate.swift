@@ -8,6 +8,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene else { return }
         let ads = AdMobDemoConfiguration.shared.client.makeScene(); self.ads = ads
+        AdMobDemoConfiguration.shared.consent.registerScene(ads)
         let tabs = UITabBarController()
         let game = DemoController(ads: ads)
         game.tabBarItem = UITabBarItem(title: "Play", image: UIImage(systemName: "gamecontroller"), tag: 0)
@@ -21,5 +22,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
     func sceneDidBecomeActive(_ scene: UIScene) { ads?.setActive(true) }
     func sceneWillResignActive(_ scene: UIScene) { ads?.setActive(false) }
-    func sceneDidDisconnect(_ scene: UIScene) { ads?.dispose(); ads = nil }
+    func sceneDidDisconnect(_ scene: UIScene) {
+        guard let ads else { return }
+        ads.dispose()
+        AdMobDemoConfiguration.shared.consent.unregisterScene(id: ads.id)
+        self.ads = nil
+    }
 }

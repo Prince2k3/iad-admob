@@ -3,6 +3,7 @@ import UIKit
 import AdCore
 import AdRuntime
 import AdSwiftUI
+import AdMobConsent
 
 @main struct AdMobDemoApp: App {
     var body: some Scene {
@@ -56,19 +57,57 @@ private struct AdMobRoot: View {
         }
         AdBanner(AdMobDemoConfiguration.footer)
         }
-        .background(ConsentPresenter { controller in
-            presenter = controller
-            Task { await configuration.consent.gather(from: controller) }
+        .background(ConsentPresenter(ads: ads, consent: configuration.consent) { controller in
+            if presenter !== controller { presenter = controller }
         }.frame(width: 0, height: 0))
     }
 }
 
 private struct ConsentPresenter: UIViewControllerRepresentable {
+    let ads: SceneAds?
+    let consent: AdMobConsentController
     let appeared: @MainActor (UIViewController) -> Void
-    func makeUIViewController(context: Context) -> Controller { let c = Controller(); c.appeared = appeared; return c }
-    func updateUIViewController(_ controller: Controller, context: Context) { controller.appeared = appeared }
+    func makeUIViewController(context: Context) -> Controller {
+        let controller = Controller()
+        controller.bind(ads: ads, consent: consent, appeared: appeared)
+        return controller
+    }
+    func updateUIViewController(_ controller: Controller, context: Context) {
+        controller.bind(ads: ads, consent: consent, appeared: appeared)
+    }
+    static func dismantleUIViewController(_ controller: Controller, coordinator: ()) { controller.unbind() }
     @MainActor final class Controller: UIViewController {
-        var appeared: (@MainActor (UIViewController) -> Void)?
-        override func viewDidAppear(_ animated: Bool) { super.viewDidAppear(animated); appeared?(self) }
+        private var ads: SceneAds?
+        private var consent: AdMobConsentController?
+        private var appeared: (@MainActor (UIViewController) -> Void)?
+        func bind(ads: SceneAds?, consent: AdMobConsentController,
+                  appeared: @escaping @MainActor (UIViewController) -> Void) {
+            if self.ads !== ads || self.consent !== consent {
+                unbind()
+                self.ads = ads
+                self.consent = consent
+                if let ads { consent.registerScene(ads) }
+            }
+            self.appeared = appeared
+            gatherIfAttached()
+        }
+        func unbind() {
+            if let ads { consent?.unregisterScene(id: ads.id) }
+            ads = nil
+            consent = nil
+        }
+        private func gatherIfAttached() {
+            guard let ads, viewIfLoaded?.window != nil, let consent else { return }
+            Task { [weak self] in
+                guard let self, self.consent === consent, self.ads === ads,
+                      self.viewIfLoaded?.window != nil else { return }
+                self.appeared?(self)
+                await consent.gather(from: self)
+            }
+        }
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            gatherIfAttached()
+        }
     }
 }

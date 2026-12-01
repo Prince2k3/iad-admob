@@ -5,18 +5,18 @@
 
     @Section(title: "Install and configure the separate package") {
         @ContentAndMedia {
-            Clone the repository and add its root and Adapters/AdMob directories as local packages from the same checkout. Add AdMobAdapter alongside your UI products. Configure the AdMob application ID and provider-required metadata using Google's setup guide; the tracked examples include test application metadata.
+            Clone the repository and add its root, Adapters/AdMob, and Adapters/AdMobConsent directories as local packages from the same checkout. Add AdMobAdapter and AdMobConsent alongside your UI products. Configure the AdMob application ID and provider-required metadata using Google's setup guide; the tracked examples include test application metadata.
 
             @Image(source: "iad-architecture.svg", alt: "The root runtime connects to AdMob through an independently installed adapter.")
         }
         @Steps {
             @Step {
-                Add AdMobConfiguration.swift alongside the shared placement declarations. The dedicated test units cover an adaptive banner, fixed rectangle, and interstitial. Keep the returned client and provider at the application composition root. Eligibility deliberately stays unknown.
+                Add AdMobConfiguration.swift alongside the shared placement declarations. The dedicated test units cover an adaptive banner, fixed rectangle, and interstitial. Keep the returned client, provider, and consent controller at the application composition root. Eligibility deliberately stays unknown.
 
                 @Code(name: "AdMobConfiguration.swift", file: "admob-configuration.swift")
             }
             @Step {
-                Complete your privacy flow before allowing requests. If using Google UMP, add its package product explicitly to the application target, update consent information, present required forms from your scene's controller, and pass canRequestAds to updateAdMobEligibility. Increment the revision when relevant settings change. The repository's AdMobConsentController demonstrates the complete flow and privacy-options entry point.
+                Register each scene context with consent.registerScene before enabling presentation. Call consent.gather(from:) with an active presenter from that scene. The optional library controller owns the UMP flow and eligibility revisions. Show a Privacy Options action when privacyOptionsRequired is true and call showPrivacyOptions(from:) when selected. Call unregisterScene(id:) on actual scene disconnection; a temporary view disappearance during an ad does not end scene ownership.
 
                 @Code(name: "AdMobConfiguration.swift", file: "admob-configuration.swift")
             }

@@ -12,7 +12,7 @@ Inject `ManualAdClock` into both the provider and client to drive delays, expiry
 
 The separate `AdMobAdapter` package supplies `AdMobProvider` and a typed `AdMobConfiguration`. Map every routed placement to its own ad-unit ID. The runtime performs inert `PlacementValidating` checks during client creation, before SDK startup.
 
-The tracked Google examples own their UMP integration, request eligibility updates, and privacy-options entry point. Your application can supply a different provider-specific privacy flow. Application metadata, account settings, and production ad-unit IDs remain application responsibilities.
+The tracked Google examples use the optional `AdMobConsent` package for UMP orchestration and eligibility revisions. Apps own the presenter, scene lifecycle, and privacy-options entry point. Your application can supply a different provider-specific privacy flow. Application metadata, account settings, and production ad-unit IDs remain application responsibilities. See <doc:admob-consent> for the reusable controller.
 
 ## Measure compact AdMob banners
 

@@ -3,6 +3,7 @@ import Observation
 import AdCore
 import AdRuntime
 import AdMobAdapter
+import AdMobConsent
 
 @MainActor @Observable final class AdMobDemoConfiguration {
     static let shared = AdMobDemoConfiguration()

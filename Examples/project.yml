@@ -7,9 +7,8 @@ packages:
     path: ../..
   AdMobAdapter:
     path: ../../Adapters/AdMob
-  GoogleUserMessagingPlatform:
-    url: https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git
-    exactVersion: 3.1.0
+  AdMobConsent:
+    path: ../../Adapters/AdMobConsent
 settings:
   base:
     SWIFT_VERSION: '6.0'
@@ -31,7 +30,7 @@ targets:
       - package: iAd
         products: [AdCore, AdRuntime, AdUIKit, AdSwiftUI]
       - package: AdMobAdapter
-      - package: GoogleUserMessagingPlatform
+      - package: AdMobConsent
   AdMobUIKit:
     type: application
     platform: iOS
@@ -44,7 +43,7 @@ targets:
       - package: iAd
         products: [AdCore, AdRuntime, AdUIKit]
       - package: AdMobAdapter
-      - package: GoogleUserMessagingPlatform
+      - package: AdMobConsent
   AdMobTestHost:
     type: application
     platform: iOS
@@ -77,6 +76,20 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.iad.admob.tests
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/AdMobTestHost.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AdMobTestHost
         BUNDLE_LOADER: $(TEST_HOST)
+  AdMobConsentVerification:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [../../Adapters/AdMobConsent/Tests/AdMobConsentTests]
+    dependencies:
+      - target: AdMobTestHost
+      - package: AdMobConsent
+      - package: iAd
+        products: [AdCore, AdRuntime, AdTesting]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.iad.admob.consent.tests
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/AdMobTestHost.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AdMobTestHost
+        BUNDLE_LOADER: $(TEST_HOST)
   AdMobSmokeUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -105,3 +118,10 @@ schemes:
       targets:
         - AdMobVerification
         - AdMobSmokeUITests
+  AdMobConsentVerification:
+    build:
+      targets:
+        AdMobTestHost: all
+    test:
+      targets:
+        - AdMobConsentVerification
