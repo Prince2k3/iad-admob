@@ -4,11 +4,9 @@ options:
     iOS: '18.0'
 packages:
   iAd:
-    path: ../..
-  AdMobAdapter:
-    path: ../../Adapters/AdMob
-  AdMobConsent:
-    path: ../../Adapters/AdMobConsent
+    path: ../../iad
+  iAdAdMob:
+    path: ..
 settings:
   base:
     SWIFT_VERSION: '6.0'
@@ -29,8 +27,10 @@ targets:
     dependencies:
       - package: iAd
         products: [AdCore, AdRuntime, AdUIKit, AdSwiftUI]
-      - package: AdMobAdapter
-      - package: AdMobConsent
+      - package: iAdAdMob
+        product: AdMobAdapter
+      - package: iAdAdMob
+        product: AdMobConsent
   AdMobUIKit:
     type: application
     platform: iOS
@@ -42,8 +42,10 @@ targets:
     dependencies:
       - package: iAd
         products: [AdCore, AdRuntime, AdUIKit]
-      - package: AdMobAdapter
-      - package: AdMobConsent
+      - package: iAdAdMob
+        product: AdMobAdapter
+      - package: iAdAdMob
+        product: AdMobConsent
   AdMobTestHost:
     type: application
     platform: iOS
@@ -65,10 +67,11 @@ targets:
   AdMobVerification:
     type: bundle.unit-test
     platform: iOS
-    sources: [../../Adapters/AdMob/Tests/AdMobAdapterTests]
+    sources: [../Tests/AdMobAdapterTests]
     dependencies:
       - target: AdMobTestHost
-      - package: AdMobAdapter
+      - package: iAdAdMob
+        product: AdMobAdapter
       - package: iAd
         products: [AdCore, AdRuntime, AdTesting]
     settings:
@@ -79,10 +82,11 @@ targets:
   AdMobConsentVerification:
     type: bundle.unit-test
     platform: iOS
-    sources: [../../Adapters/AdMobConsent/Tests/AdMobConsentTests]
+    sources: [../Tests/AdMobConsentTests]
     dependencies:
       - target: AdMobTestHost
-      - package: AdMobConsent
+      - package: iAdAdMob
+        product: AdMobConsent
       - package: iAd
         products: [AdCore, AdRuntime, AdTesting]
     settings:

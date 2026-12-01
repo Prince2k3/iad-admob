@@ -4,7 +4,7 @@ Use the optional `AdMobConsent` product to coordinate Google UMP forms and iAd e
 
 ## Keep one application-owned controller
 
-Install `Adapters/AdMobConsent` alongside the SDK-free root package. This component depends on UMP and the runtime, without depending on Google Mobile Ads or `AdMobAdapter`. Keep one `AdMobConsentController` with the application's shared `AdClient`, using the same provider ID as its AdMob provider.
+Select `AdMobConsent` from the `iad-admob` package alongside the SDK-free iAd root products. This component depends on UMP and the runtime, without depending on Google Mobile Ads or `AdMobAdapter`. Keep one `AdMobConsentController` with the application's shared `AdClient`, using the same provider ID as its AdMob provider.
 
 ```swift
 import UIKit
@@ -52,9 +52,3 @@ Read the observable `privacyOptionsRequired` property to decide whether to show 
 Call `unregisterScene(id:)` when a scene disconnects. Its active SDK interruption remains registered until the terminal event, so a retiring scene cannot accidentally allow a privacy form over an existing ad.
 
 Application metadata, privacy-message configuration, age-related application decisions, ATT authorization, and microphone permission remain application responsibilities. Google's [UMP integration guide](https://developers.google.com/admob/ios/privacy) describes provider setup. `status` supplies diagnostic text; apps can provide their own localized UI labels.
-
-## See Also
-
-- <doc:installation>
-- <doc:lifecycle-and-privacy>
-- <doc:provider-adapters>

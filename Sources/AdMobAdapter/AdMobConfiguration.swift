@@ -4,10 +4,10 @@ import AdCore
 public struct AdMobConfiguration: Sendable {
     /// Adaptive banner height. Large sizing preserves the SDK 13 default.
     public enum BannerSizing: Sendable { case anchoredAdaptive, largeAnchoredAdaptive }
-    public enum AgeTreatment: Sendable { case unspecified, child, teen }
-    public enum Personalization: Sendable { case unspecified, enabled, disabled }
+    public enum AgeTreatment: Sendable, Equatable { case unspecified, child, teen }
+    public enum Personalization: Sendable, Equatable { case unspecified, enabled, disabled }
     public enum ContentRating: String, Sendable { case general = "G", parentalGuidance = "PG", teen = "T", mature = "MA" }
-    public struct RequestSettings: Sendable {
+    public struct RequestSettings: Sendable, Equatable {
         public var ageTreatment: AgeTreatment
         public var personalization: Personalization
         public var maximumContentRating: ContentRating?

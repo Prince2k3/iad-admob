@@ -5,7 +5,7 @@
 
     @Section(title: "Install and configure the separate package") {
         @ContentAndMedia {
-            Clone the repository and add its root, Adapters/AdMob, and Adapters/AdMobConsent directories as local packages from the same checkout. Add AdMobAdapter and AdMobConsent alongside your UI products. Configure the AdMob application ID and provider-required metadata using Google's setup guide; the tracked examples include test application metadata.
+            Add the iad-admob repository as a package and choose AdMobAdapter and AdMobConsent as separate products alongside iAd UI products. During private development add the local iAd checkout as an override. Configure the AdMob application ID and provider-required metadata using Google's setup guide; the tracked examples include test application metadata.
 
             @Image(source: "iad-architecture.svg", alt: "The root runtime connects to AdMob through an independently installed adapter.")
         }

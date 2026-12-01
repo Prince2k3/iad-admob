@@ -54,7 +54,8 @@ import AdRuntime
             guard let orientation = currentOrientation() else { return }
             isLandscape = orientation
         } else { isLandscape = false }
-        let layout = GoogleBannerLayout(width: width, isLandscape: isLandscape, sizing: sizing)
+        let requestWidth: CGFloat = placement.format == .standardBanner ? 320 : width
+        let layout = GoogleBannerLayout(width: requestWidth, isLandscape: isLandscape, sizing: sizing)
         pendingWidth = nil
         guard layout != loadedLayout else { return }
         banner?.dispose()

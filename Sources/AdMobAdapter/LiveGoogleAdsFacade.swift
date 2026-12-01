@@ -9,6 +9,7 @@ import AdCore
         cgSize(for: adSize(layout: layout, format: format))
     }
     static func adSize(layout: GoogleBannerLayout, format: AdCore.AdFormat) -> AdSize {
+        if format == .standardBanner { return AdSizeBanner }
         if format == .mediumRectangle { return AdSizeMediumRectangle }
         switch (layout.sizing, layout.isLandscape) {
         case (.anchoredAdaptive, false): return portraitAnchoredAdaptiveBanner(width: layout.width)

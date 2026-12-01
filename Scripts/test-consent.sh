@@ -8,9 +8,9 @@ IAD_CONSENT_SIMULATOR=$1
 shift
 IAD_CONSENT_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 mkdir -p "$IAD_CONSENT_ROOT/.build/results"
-xcodegen generate --spec "$IAD_CONSENT_ROOT/Examples/AdMob/project.yml"
+xcodegen generate --spec "$IAD_CONSENT_ROOT/Examples/project.yml"
 exec xcodebuild test \
-  -project "$IAD_CONSENT_ROOT/Examples/AdMob/AdMobExamples.xcodeproj" \
+  -project "$IAD_CONSENT_ROOT/Examples/AdMobExamples.xcodeproj" \
   -scheme AdMobConsentVerification \
   -destination "platform=iOS Simulator,id=$IAD_CONSENT_SIMULATOR" \
   -derivedDataPath "$IAD_CONSENT_ROOT/.build/xcode-consent" \

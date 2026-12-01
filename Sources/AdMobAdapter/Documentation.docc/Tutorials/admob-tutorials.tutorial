@@ -1,0 +1,8 @@
+@Tutorials(name: "iAd AdMob") {
+    @Intro(title: "Connect an independent AdMob provider") {
+        Configure Google test inventory and a separate optional consent product while sharing iAd UI hosts.
+    }
+    @Chapter(name: "AdMob integration") {
+        @TutorialReference(tutorial: "doc:admob-integration")
+    }
+}

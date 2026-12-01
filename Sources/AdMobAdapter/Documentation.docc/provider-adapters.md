@@ -10,9 +10,9 @@ Inject `ManualAdClock` into both the provider and client to drive delays, expiry
 
 ## Configure AdMob
 
-The separate `AdMobAdapter` package supplies `AdMobProvider` and a typed `AdMobConfiguration`. Map every routed placement to its own ad-unit ID. The runtime performs inert `PlacementValidating` checks during client creation, before SDK startup.
+The `AdMobAdapter` product supplies `AdMobProvider` and a typed `AdMobConfiguration`. Map every routed placement to its own ad-unit ID. The runtime performs inert `PlacementValidating` checks during client creation, before SDK startup.
 
-The tracked Google examples use the optional `AdMobConsent` package for UMP orchestration and eligibility revisions. Apps own the presenter, scene lifecycle, and privacy-options entry point. Your application can supply a different provider-specific privacy flow. Application metadata, account settings, and production ad-unit IDs remain application responsibilities. See <doc:admob-consent> for the reusable controller.
+The tracked Google examples use the optional `AdMobConsent` product for UMP orchestration and eligibility revisions. Apps own the presenter, scene lifecycle, and privacy-options entry point. Your application can supply a different provider-specific privacy flow. Application metadata, account settings, and production ad-unit IDs remain application responsibilities. See the AdMobConsent module documentation for the reusable controller.
 
 ## Measure compact AdMob banners
 
@@ -68,8 +68,3 @@ Conform to `AdProvider` and the format-specific `BannerProviding`, `Interstitial
 - Keep full-screen handles alive until authoritative failure or dismissal, even when the caller cancels.
 
 Prefer a facade around the provider SDK so deterministic tests can script delegate events. The AdMob adapter demonstrates this boundary; only its live facade imports Google Mobile Ads.
-
-## See Also
-
-- <doc:installation>
-- <doc:lifecycle-and-privacy>

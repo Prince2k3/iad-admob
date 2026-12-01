@@ -9,13 +9,14 @@ import AdRuntime
     private let configuration: AdMobConfiguration
     private let facade: any GoogleAdsFacade
     private let clock: any AdClock
-    private var initialization: Task<Void, Never>?
+    private let initialization: GoogleAdsInitializationCoordinator
 
     public convenience init(configuration: AdMobConfiguration, id: ProviderID = ProviderID("admob"), clock: any AdClock = SystemAdClock()) {
-        self.init(configuration: configuration, id: id, clock: clock, facade: LiveGoogleAdsFacade())
+        self.init(configuration: configuration, id: id, clock: clock, facade: LiveGoogleAdsFacade(), initialization: .shared)
     }
-    init(configuration: AdMobConfiguration, id: ProviderID = ProviderID("admob"), clock: any AdClock = SystemAdClock(), facade: any GoogleAdsFacade) {
-        self.configuration = configuration; self.id = id; self.clock = clock; self.facade = facade
+    init(configuration: AdMobConfiguration, id: ProviderID = ProviderID("admob"), clock: any AdClock = SystemAdClock(), facade: any GoogleAdsFacade,
+         initialization: GoogleAdsInitializationCoordinator = GoogleAdsInitializationCoordinator()) {
+        self.configuration = configuration; self.id = id; self.clock = clock; self.facade = facade; self.initialization = initialization
     }
     /// Measures the adaptive request for the host's orientation and available width.
     public static func bannerSize(width: CGFloat, isLandscape: Bool, sizing: AdMobConfiguration.BannerSizing = .largeAnchoredAdaptive) -> CGSize {
@@ -23,11 +24,7 @@ import AdRuntime
         return LiveGoogleAdsFacade.bannerSize(layout: layout, format: .adaptiveBanner)
     }
     public func initialize() async throws {
-        if let initialization { await initialization.value; return }
-        facade.configure(configuration.requestSettings)
-        let task = Task { @MainActor [facade] in await facade.start() }
-        initialization = task
-        await task.value
+        try await initialization.initialize(settings: configuration.requestSettings, facade: facade, providerID: id)
     }
     private func adUnitID(_ placement: AdPlacement) throws -> String {
         guard let value = configuration.adUnitIDs[placement.id] else {
@@ -42,7 +39,7 @@ import AdRuntime
         _ = try adUnitID(placement)
     }
     public func makeBanner(placement: AdPlacement) throws -> any ProviderBannerSession {
-        guard placement.format == .adaptiveBanner || placement.format == .mediumRectangle else {
+        guard placement.format == .adaptiveBanner || placement.format == .standardBanner || placement.format == .mediumRectangle else {
             throw AdFailure(kind: .invalidConfiguration, message: "Expected a banner placement", providerID: id)
         }
         return AdMobBannerSession(adUnitID: try adUnitID(placement), placement: placement, providerID: id, facade: facade, sizing: configuration.bannerSizing)
