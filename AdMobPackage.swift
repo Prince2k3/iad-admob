@@ -2,7 +2,7 @@
 import PackageDescription
 let package = Package(
     name: "AdMobAdapter", platforms: [.iOS(.v18)],
-    products: [.library(name: "AdMobAdapter", targets: ["AdMobAdapter"])],
+    products: [.library(name: "AdMobAdapter", type: .static, targets: ["AdMobAdapter"])],
     dependencies: [
         .package(name: "iAd", path: "../.."),
         .package(url: "https://github.com/googleads/swift-package-manager-google-mobile-ads.git", exact: "13.13.0")
